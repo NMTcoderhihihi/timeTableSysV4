@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bảng Điều Khiển</title>
+    <style>
+      /* --- CSS Reset & Global Styles --- */
+      :root {
+        --primary-color: #4285f4;
+        --background-color: #f5f5f5;
+        --card-background: #ffffff;
+        --text-color: #333;
+        --text-light: #757575;
+        --border-color: #e0e0e0;
+        --success-color: #0f9d58;
+        --danger-color: #db4437;
+      }
+      body {
+        margin: 0;
+        padding: 0 0 70px 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-color);
+      }
+      /* --- Layout & Navigation --- */
+      .main-content {
+        padding: 15px;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 60px;
+        background-color: var(--card-background);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+        z-index: 1000;
+      }
+      .nav-button {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 12px;
+        cursor: pointer;
+        padding: 5px 10px;
+        border-radius: 8px;
+        transition: all 0.2s ease-in-out;
+      }
+      .nav-button.active {
+        color: var(--primary-color);
+      }
+      .nav-button .icon {
+        font-size: 24px;
+      }
+      /* --- Components --- */
+      .card {
+        background-color: var(--card-background);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 15px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      }
+      .card-title {
+        font-size: 18px;
+        font-weight: 500;
+        margin: 0 0 10px 0;
+      }
+      .btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        color: white;
+        margin-top: 10px;
+        transition: opacity 0.2s;
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn-primary {
+        background-color: var(--primary-color);
+      }
+      .btn-success {
+        background-color: var(--success-color);
+      }
+      .btn-danger {
+        background-color: var(--danger-color);
+      }
+      .status-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .status-item:last-child {
+        border-bottom: none;
+      }
+      .status-label {
+        color: var(--text-light);
+      }
+      .status-value {
+        font-weight: 500;
+      }
+      .status-value.active {
+        color: var(--success-color);
+      }
+      .status-value.inactive {
+        color: var(--danger-color);
+      }
+      .form-group {
+        margin-bottom: 15px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      .toast {
+        position: fixed;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 20px;
+        z-index: 2000;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .help-icon {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background-color: #aaa;
+        color: white;
+        text-align: center;
+        font-size: 12px;
+        line-height: 16px;
+        cursor: pointer;
+        margin-left: 5px;
+        font-family: sans-serif;
+        position: relative;
+      }
+      .tooltip {
+        visibility: hidden;
+        width: 220px;
+        background-color: #555;
+        color: #fff;
+        text-align: center;
+        border-radius: 6px;
+        padding: 8px;
+        position: absolute;
+        z-index: 1;
+        bottom: 125%;
+        left: 50%;
+        margin-left: -110px;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .tooltip::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        margin-left: -5px;
+        border-width: 5px;
+        border-style: solid;
+        border-color: #555 transparent transparent transparent;
+      }
+      .help-icon:hover .tooltip {
+        visibility: visible;
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-content">
+      <div id="tab-controls" class="tab-content active">
+       <div class="card">
+  <h3 class="card-title">📊 Trạng Thái Hệ Thống</h3>
+  <div class="status-item">
+    <span class="status-label">Kích hoạt</span>
+    <span id="status-active" class="status-value inactive">Đang tải...</span>
+  </div>
+  <div class="status-item">
+    <span class="status-label">Lần đồng bộ cuối</span>
+    <span id="status-last-sync" class="status-value">Đang tải...</span>
+  </div>
+  <button id="btn-toggle" class="btn btn-success" disabled>Đang tải...</button>
+</div>
+
+<div class="card">
+  <h3 class="card-title">🕹️ Điều Khiển Chính</h3>
+  <button id="btn-cyclical-sync" class="btn btn-primary">🔄 Cập nhật Nhanh</button>
+  <button id="btn-full-sync" class="btn btn-danger">🚀 Đồng bộ Toàn bộ (Reset)</button>
+</div>
+
+<div class="card">
+  <h3 class="card-title">🆘 Khẩn Cấp</h3>
+  <button id="btn-force-reset" class="btn btn-danger">Hủy & Reset Khẩn Cấp
+    <span class="help-icon" style="background-color: white; color: var(--danger-color);">?
+        <span class="tooltip">Dừng mọi hoạt động đang chạy và mở khóa hệ thống. Chỉ dùng khi nghi ngờ hệ thống bị treo.</span>
+    </span>
+  </button>
+</div>
+
+      <div id="tab-settings" class="tab-content">
+        <div class="card">
+          <h3 class="card-title">⚙️ Cài Đặt</h3>
+
+          <div class="form-group">
+            <label for="studentId">Mã số sinh viên (*)</label>
+            <input type="text" id="studentId" name="studentId" />
+          </div>
+          <div class="form-group">
+            <label for="email">Email nhận thông báo (*)</label>
+            <input type="email" id="email" name="email" />
+          </div>
+          <div class="form-group">
+            <label for="calendarId"
+              >ID của Google Calendar
+              <span class="help-icon"
+                >?
+                <span class="tooltip"
+                  >Để trống nếu bạn muốn hệ thống tự tạo một lịch mới.</span
+                >
+              </span>
+            </label>
+            <input type="text" id="calendarId" name="calendarId" />
+          </div>
+
+          <div class="form-group">
+            <label for="syncStartDate"
+              >Ngày bắt đầu đồng bộ
+              <span class="help-icon"
+                >?
+                <span class="tooltip"
+                  >Chỉ dùng cho chức năng 'Đồng bộ Toàn bộ'. Nhập ngày bắt đầu
+                  học kỳ để làm mới toàn bộ lịch.</span
+                >
+              </span>
+            </label>
+            <input type="date" id="syncStartDate" name="syncStartDate" />
+          </div>
+
+          <div class="form-group">
+            <label for="pageSize"
+              >Số lượng tải mỗi lần
+              <span class="help-icon"
+                >?
+                <span class="tooltip"
+                  >Số lượng buổi học tải về trong mỗi lần gọi API. Để mặc định
+                  100 nếu không chắc.</span
+                >
+              </span>
+            </label>
+            <input
+              type="number"
+              id="pageSize"
+              name="pageSize"
+              placeholder="100"
+            />
+          </div>
+
+          <button id="btn-save-settings" class="btn btn-primary">
+            💾 Lưu Thay đổi
+          </button>
+        </div>
+      </div>
+
+      <div id="tab-dashboard" class="tab-content">
+        <div class="card">
+          <h3 class="card-title">📈 Dashboard Báo Cáo</h3>
+          <p>
+            Tính năng báo cáo và hiển thị biểu đồ sẽ được triển khai ở giai đoạn
+            tiếp theo.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-button active" data-tab="tab-controls">
+        <span class="icon">🕹️</span>
+        <span>Điều khiển</span>
+      </button>
+      <button class="nav-button" data-tab="tab-settings">
+        <span class="icon">⚙️</span>
+        <span>Cài đặt</span>
+      </button>
+      <button class="nav-button" data-tab="tab-dashboard">
+        <span class="icon">📊</span>
+        <span>Dashboard</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      // --- Global Elements ---
+      const navButtons = document.querySelectorAll(".nav-button");
+      const tabContents = document.querySelectorAll(".tab-content");
+      const toast = document.getElementById("toast");
+      let toastTimeout;
+
+      // --- Tab Switching Logic ---
+      navButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          navButtons.forEach((btn) => btn.classList.remove("active"));
+          button.classList.add("active");
+          const targetTab = button.getAttribute("data-tab");
+          tabContents.forEach((content) => {
+            content.style.display = content.id === targetTab ? "block" : "none";
+          });
+        });
+      });
+
+      // --- Toast Notification Logic ---
+      function showToast(message) {
+        toast.textContent = message;
+        toast.style.opacity = 1;
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.style.opacity = 0;
+        }, 3000);
+      }
+
+      // --- Disable/Enable All Buttons ---
+      function setControlsDisabled(disabled) {
+    document.querySelectorAll("button").forEach((b) => (b.disabled = disabled));
+      }
+
+      // =======================================================
+      // --- Communication with Google Apps Script Backend ---
+      // =======================================================
+
+      // --- Lấy các element trên trang (ĐÃ CẬP NHẬT ĐẦY ĐỦ) ---
+      const statusActiveEl = document.getElementById("status-active");
+      const statusLastSyncEl = document.getElementById("status-last-sync");
+      const btnToggle = document.getElementById("btn-toggle");
+      const btnCyclicalSync = document.getElementById("btn-cyclical-sync");
+      const btnFullSync = document.getElementById("btn-full-sync");
+  const btnForceReset = document.getElementById("btn-force-reset");
+
+      const studentIdInput = document.getElementById("studentId");
+      const calendarIdInput = document.getElementById("calendarId");
+      const emailInput = document.getElementById("email");
+      const syncStartDateInput = document.getElementById("syncStartDate");
+      const pageSizeInput = document.getElementById("pageSize");
+      const btnSaveSettings = document.getElementById("btn-save-settings");
+
+      // --- Logic cho Tab "Điều khiển" ---
+      function updateStatusUI(status) {
+        if (!status) return;
+
+        // Tìm và xóa thông báo khóa cũ (nếu có)
+        const oldLockMessage = document.getElementById("lock-status-message");
+        if (oldLockMessage) oldLockMessage.remove();
+
+        // Vô hiệu hóa các nút (TRỪ NÚT RESET) khi bị khóa
+        const isLocked = status.isLocked;
+        btnToggle.disabled = isLocked;
+        btnCyclicalSync.disabled = isLocked;
+        btnFullSync.disabled = isLocked;
+    btnSaveSettings.disabled = isLocked;
+    btnForceReset.disabled = false;
+
+        // Hiển thị thông báo khóa nếu cần
+        if (isLocked) {
+      const card = document.querySelector("#tab-controls .card"); // Chọn card đầu tiên trong tab controls
+      if (card) {
+          const p = document.createElement("p");
+          p.id = "lock-status-message";
+          p.style.color = "var(--danger-color)";
+          p.style.fontWeight = "bold";
+          p.textContent = "Hệ thống đang xử lý, các chức năng tạm khóa.";
+          card.prepend(p);
+      }
+        }
+
+        // Cập nhật trạng thái active/inactive
+        statusLastSyncEl.textContent = status.lastSync;
+        if (status.isActive) {
+          statusActiveEl.textContent = "Đang hoạt động";
+          statusActiveEl.className = "status-value active";
+          btnToggle.textContent = "🔴 Tạm dừng Hệ thống";
+          btnToggle.dataset.active = "true";
+        } else {
+          statusActiveEl.textContent = "Đã tạm dừng";
+          statusActiveEl.className = "status-value inactive";
+          btnToggle.textContent = "🟢 Kích hoạt Tự động";
+          btnToggle.dataset.active = "false";
+        }
+      }
+
+      function refreshStatus() {
+        setControlsDisabled(true);
+        google.script.run
+          .withSuccessHandler((status) => {
+            updateStatusUI(status);
+            // Chỉ bật lại nút reset nếu hệ thống không bị khóa
+            if (!status.isLocked) {
+              setControlsDisabled(false);
+            } else {
+              btnForceReset.disabled = false;
+            }
+          })
+          .withFailureHandler((err) => {
+            showToast("Lỗi: " + err.message);
+            setControlsDisabled(false);
+          })
+          .getSystemStatus();
+      }
+
+      btnToggle.addEventListener("click", () => {
+        const activate = btnToggle.dataset.active === "false";
+        setControlsDisabled(true);
+        google.script.run
+          .withSuccessHandler((message) => {
+            showToast(message);
+            refreshStatus();
+          })
+          .withFailureHandler((err) => {
+            showToast("Lỗi: " + err.message);
+            setControlsDisabled(false);
+          })
+          .toggleTriggers(activate);
+      });
+
+      btnCyclicalSync.addEventListener("click", () => {
+        if (confirm("Bạn có chắc muốn chạy Cập nhật Nhanh không?")) {
+          setControlsDisabled(true);
+          showToast("Đang gửi yêu cầu...");
+          google.script.run
+            .withSuccessHandler((message) => {
+              showToast(message);
+              setControlsDisabled(false);
+          refreshStatus();
+            })
+            .withFailureHandler((err) => {
+              showToast("Lỗi: " + err.message);
+              setControlsDisabled(false);
+            })
+            .runCyclicalSync();
+        }
+      });
+
+  // [ADD] Thêm Event Listener cho nút "Đồng bộ Toàn bộ"
+  btnFullSync.addEventListener("click", () => {
+    if (
+      confirm(
+        "CẢNH BÁO: Hành động này sẽ xóa và tạo lại toàn bộ lịch học. Bạn có chắc chắn?",
+      )
+    ) {
+      setControlsDisabled(true);
+      showToast("Đang gửi yêu cầu Đồng bộ Toàn bộ...");
+      google.script.run
+        .withSuccessHandler((message) => {
+          showToast(message);
+          setControlsDisabled(false);
+          refreshStatus();
+        })
+        .withFailureHandler((err) => {
+          showToast("Lỗi: " + err.message);
+          setControlsDisabled(false);
+        })
+        .runFullSync();
+    }
+  });
+
+  // [DEL] Xóa Event Listener cho nút cũ không tồn tại (btn-sync-now)
+
+      btnForceReset.addEventListener("click", () => {
+        if (
+          confirm(
+            "CẢNH BÁO: Hành động này sẽ dừng mọi hoạt động đồng bộ và mở khóa hệ thống. Chỉ dùng khi hệ thống bị treo. Bạn có muốn tiếp tục?",
+          )
+        ) {
+          setControlsDisabled(true);
+          showToast("Đang gửi yêu cầu Reset Khẩn cấp...");
+          google.script.run
+            .withSuccessHandler((message) => {
+              showToast(message);
+          refreshStatus();
+            })
+            .withFailureHandler((err) => {
+              showToast("Lỗi: " + err.message);
+              setControlsDisabled(false);
+            })
+            .forceResetSystem();
+        }
+      });
+
+      // --- Logic cho Tab "Cài đặt" ---
+      function loadSettings() {
+        google.script.run
+          .withSuccessHandler((settings) => {
+            studentIdInput.value = settings.studentId || "";
+            calendarIdInput.value = settings.calendarId || "";
+            emailInput.value = settings.email || "";
+            syncStartDateInput.value = settings.syncStartDate || "";
+            pageSizeInput.value = settings.pageSize || "100";
+          })
+          .getSettings();
+      }
+
+      btnSaveSettings.addEventListener("click", () => {
+        if (btnSaveSettings.disabled) {
+          showToast("Hệ thống đang bận, không thể lưu cài đặt.");
+          return;
+        }
+        const studentId = studentIdInput.value.trim();
+        const email = emailInput.value.trim();
+        if (!studentId || !email) {
+          showToast("Lỗi: Vui lòng nhập Mã số sinh viên và Email.");
+          return;
+        }
+        const settings = {
+          studentId: studentId,
+          calendarId: calendarIdInput.value.trim(),
+          email: email,
+          syncStartDate: syncStartDateInput.value,
+          pageSize: pageSizeInput.value,
+        };
+        setControlsDisabled(true);
+        google.script.run
+          .withSuccessHandler((message) => {
+            showToast(message);
+            loadSettings();
+        refreshStatus();
+          })
+          .withFailureHandler((err) => {
+            showToast("Lỗi: " + err.message);
+            setControlsDisabled(false);
+          })
+          .saveSettings(settings);
+      });
+
+      // --- Initial Load ---
+      document.addEventListener("DOMContentLoaded", () => {
+        refreshStatus();
+        loadSettings();
+      });
+    </script>
+  </body>
+</html>
