@@ -210,12 +210,17 @@ function processQueue() {
 
   if (eventsInQueue.length > 0) {
     deleteQueueTrigger(); // Xóa trigger cũ
+
+    // ** MODIFIED: Sử dụng giá trị độ trễ từ cài đặt
+    const settings = getUserSettings(); // Lấy cài đặt
+    const delay = settings.queueDelayMinutes || DEFAULT_QUEUE_DELAY_MINUTES; // Lấy giá trị hoặc dùng mặc định
+
     ScriptApp.newTrigger(QUEUE_TRIGGER_HANDLER)
       .timeBased()
-      .after(2 * 60 * 1000) // 2 phút
+      .after(delay * 60 * 1000) // Sử dụng biến delay
       .create();
     Logger.log(
-      "ProcessQueue: Vẫn còn sự kiện. Đã tạo trigger để xử lý lô tiếp theo.",
+      `ProcessQueue: Vẫn còn sự kiện. Đã tạo trigger để xử lý lô tiếp theo sau ${delay} phút.`,
     );
   } else {
     Logger.log("ProcessQueue: Đã xử lý xong tất cả sự kiện!");

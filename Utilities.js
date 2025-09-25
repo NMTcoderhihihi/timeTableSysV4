@@ -82,51 +82,39 @@ function getCalendar() {
 // =====================================================================================
 // CÁC HÀM TIỆN ÍCH KHÁC (giữ nguyên nhưng đảm bảo đầy đủ)
 // =====================================================================================
-
 function getUserSettings() {
-  const settingsJson =
-    PropertiesService.getUserProperties().getProperty(SETTINGS_KEY);
-  if (settingsJson) {
-    return JSON.parse(settingsJson);
-  }
+  // ** MODIFIED: Thay thế toàn bộ hàm này
+  const properties = PropertiesService.getUserProperties().getProperties();
+
   return {
-    studentId: "",
-    calendarId: "",
-    email: "",
-    pageSize: PAGE_SIZE,
-    syncStartDate: "",
+    studentId: properties.studentId || "",
+    email: properties.email || "",
+    calendarId: properties.calendarId || "",
+    syncStartDate: properties.syncStartDate || "",
+    pageSize: properties.pageSize || DEFAULT_PAGE_SIZE,
+    // ++ ADDED: Lấy các cài đặt nâng cao hoặc dùng mặc định
+    queueDelayMinutes:
+      properties.queueDelayMinutes || DEFAULT_QUEUE_DELAY_MINUTES,
+    maxRetries: properties.maxRetries || DEFAULT_MAX_RETRIES,
+    retryDelaySeconds:
+      properties.retryDelaySeconds || DEFAULT_RETRY_DELAY_SECONDS,
   };
 }
 
-function saveUserSettings(settingsObject) {
-  if (!settingsObject.studentId || !settingsObject.email) {
-    throw new Error("Mã số sinh viên và Email là bắt buộc.");
-  }
+/**
+ * Lưu một đối tượng cài đặt vào UserProperties.
+ * @param {object} settings - Đối tượng chứa các cài đặt cần lưu.
+ * @returns {string} Thông báo thành công.
+ */
+function saveUserSettings(settings) {
+  // ** MODIFIED: Thay thế toàn bộ hàm này
   try {
-    const userProperties = PropertiesService.getUserProperties();
-    const currentSettings = getUserSettings();
-    let finalSettings = settingsObject;
-
-    if (!finalSettings.calendarId) {
-      if (currentSettings.calendarId) {
-        finalSettings.calendarId = currentSettings.calendarId;
-      } else {
-        Logger.log("Không có Calendar ID, đang tạo lịch mới...");
-        const newCalendar = CalendarApp.createCalendar(
-          `${DEFAULT_CALENDAR_NAME} (${finalSettings.studentId})`,
-        );
-        finalSettings.calendarId = newCalendar.getId();
-        Logger.log(
-          `Đã tạo và lưu Calendar ID mới: ${finalSettings.calendarId}`,
-        );
-      }
-    }
-    finalSettings.pageSize = parseInt(finalSettings.pageSize, 10) || PAGE_SIZE;
-    userProperties.setProperty(SETTINGS_KEY, JSON.stringify(finalSettings));
-    return "Đã lưu cài đặt thành công!";
+    PropertiesService.getUserProperties().setProperties(settings, false);
+    Logger.log("Đã lưu cài đặt người dùng thành công.");
+    return "Lưu cài đặt thành công!";
   } catch (e) {
-    Logger.log("Lỗi khi lưu cài đặt: " + e.toString());
-    throw new Error("Không thể lưu cài đặt. Chi tiết: " + e.message);
+    Logger.log(`Lỗi khi lưu cài đặt: ${e.toString()}`);
+    throw new Error("Đã có lỗi xảy ra khi lưu cài đặt.");
   }
 }
 
